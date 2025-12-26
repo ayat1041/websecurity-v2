@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # Main Web Security Workshop Application
+  main-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web-security-main
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    networks:
+      - security-workshop
+    restart: unless-stopped
+    volumes:
+      # Mount for development (optional - comment out for production)
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+
+  # Attacker Site (Malicious Site Simulator)
+  attacker-site:
+    build:
+      context: ./attacker-site
+      dockerfile: Dockerfile
+    container_name: web-security-attacker
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+    networks:
+      - security-workshop
+    restart: unless-stopped
+    depends_on:
+      - main-app
+    volumes:
+      # Mount for development (optional - comment out for production)
+      - ./attacker-site:/app
+      - /app/node_modules
+      - /app/.next
+
+networks:
+  security-workshop:
+    driver: bridge
+
+volumes:
+  main-app-data:
+  attacker-site-data:

@@ -1,0 +1,54 @@
+# Docker Compose configuration for DEVELOPMENT
+# Includes hot-reload and source code mounting
+version: '3.8'
+
+services:
+  # Main Web Security Workshop Application (Development)
+  main-app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: web-security-main-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - WATCHPACK_POLLING=true
+    networks:
+      - security-workshop-dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    stdin_open: true
+    tty: true
+
+  # Attacker Site (Development)
+  attacker-site-dev:
+    build:
+      context: ./attacker-site
+      dockerfile: Dockerfile.dev
+    container_name: web-security-attacker-dev
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - WATCHPACK_POLLING=true
+    networks:
+      - security-workshop-dev
+    volumes:
+      - ./attacker-site:/app
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    depends_on:
+      - main-app-dev
+    stdin_open: true
+    tty: true
+
+networks:
+  security-workshop-dev:
+    driver: bridge
